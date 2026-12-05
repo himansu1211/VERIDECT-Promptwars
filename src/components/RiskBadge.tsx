@@ -31,3 +31,4 @@ export const RiskBadge: React.FC<{ level: RiskLevel; labelOverride?: string }> =
     </span>
   );
 };
+

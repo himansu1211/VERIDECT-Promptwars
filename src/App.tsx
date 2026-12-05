@@ -40,6 +40,9 @@ export function App() {
 
   return (
     <div className={seniorMode ? 'senior-mode min-h-screen' : 'min-h-screen'}>
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
       {/* Header */}
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0b111b]/90">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
@@ -66,6 +69,8 @@ export function App() {
             <button
               type="button"
               onClick={() => setSeniorMode((s) => !s)}
+              aria-pressed={seniorMode}
+              aria-label="Toggle larger text for easier reading"
               className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition cursor-pointer ${
                 seniorMode
                   ? 'border-[#7BC459] bg-[#EBF7E3] text-[#285A14] dark:border-[#8ED46A]/60 dark:bg-[rgba(142,212,106,0.14)] dark:text-[#A9E58B]'
@@ -107,7 +112,7 @@ export function App() {
       </header>
 
       {/* Main Content */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+      <main id="main-content" className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
         {/* Hero */}
         <section className="space-y-2">
           <div className="inline-flex items-center gap-2 rounded-full border border-[#7BC459] bg-[#EBF7E3] text-[#285A14] dark:border-[#8ED46A]/50 dark:bg-[rgba(142,212,106,0.14)] dark:text-[#A9E58B] px-3 py-1 text-xs font-bold">
@@ -115,7 +120,7 @@ export function App() {
             Spot the hook. Stop it before any money or OTP is lost.
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Pause, check, and protect yourself in seconds.
+            Pause, check, and <span className="gradient-text">protect yourself</span> in seconds.
           </h1>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl">
             Check suspicious SMS, WhatsApp messages, call recordings, live mic audio, phishing links, phone numbers, and UPI IDs—with instant steps for India.
@@ -137,6 +142,7 @@ export function App() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
+                aria-current={active ? 'page' : undefined}
                 className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold transition cursor-pointer ${
                   active
                     ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950 shadow-sm'
@@ -151,17 +157,19 @@ export function App() {
         </nav>
 
         {/* Active View */}
-        {activeTab === 'analyzer' && (
-          <SpotStopAnalyzer
-            speak={speak}
-            stopSpeech={stop}
-            isSpeaking={isSpeaking}
-            onToast={showToast}
-          />
-        )}
-        {activeTab === 'shield' && <ProtectionShieldView onToast={showToast} />}
-        {activeTab === 'lookup' && <NumberUpiCheckView onToast={showToast} />}
-        {activeTab === 'report' && <ReportingGuideView />}
+        <div key={activeTab} className="animate-fade-in">
+          {activeTab === 'analyzer' && (
+            <SpotStopAnalyzer
+              speak={speak}
+              stopSpeech={stop}
+              isSpeaking={isSpeaking}
+              onToast={showToast}
+            />
+          )}
+          {activeTab === 'shield' && <ProtectionShieldView onToast={showToast} />}
+          {activeTab === 'lookup' && <NumberUpiCheckView onToast={showToast} />}
+          {activeTab === 'report' && <ReportingGuideView />}
+        </div>
 
         <footer className="pt-6 border-t border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400 space-y-1">
           <p>
@@ -174,7 +182,11 @@ export function App() {
       </main>
 
       {toast && (
-        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 rounded-xl border border-slate-300 bg-slate-900 text-white dark:border-slate-700 dark:bg-slate-100 dark:text-slate-950 px-4 py-2.5 text-xs sm:text-sm font-semibold shadow-lg">
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 rounded-xl border border-slate-300 bg-slate-900 text-white dark:border-slate-700 dark:bg-slate-100 dark:text-slate-950 px-4 py-2.5 text-xs sm:text-sm font-semibold shadow-lg"
+        >
           {toast}
         </div>
       )}

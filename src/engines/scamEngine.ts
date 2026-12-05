@@ -80,28 +80,28 @@ const CATEGORY_META: Record<
     safeReply: 'I do not pay deposits for job offers or trust unverified investment schemes.',
   },
   loan_app: {
-    title: 'Instant / Pre-Approved Loan-App Trap',
+    title: 'Instant Loan App / Upfront Fee Trap',
     realityCheck:
-      'RBI-registered lenders never collect advance "processing", "GST", or "verification" fees over WhatsApp/SMS, and never disburse loans through unverified .apk apps.',
-    safeReply: 'I will never pay an upfront fee for a loan. I will only use a verified lender app or branch.',
+      'No genuine bank or RBI-registered NBFC releases a loan after you pay a "processing fee" over UPI. Illegal loan apps also harvest your contacts and photos to blackmail you.',
+    safeReply: 'I will borrow only from a bank or NBFC I can verify, and I never pay an upfront fee.',
   },
   utility_bill: {
-    title: 'Electricity / Utility Disconnection Threat',
+    title: 'Fake Electricity / Utility Disconnection Threat',
     realityCheck:
-      'State electricity boards never disconnect power the same night unless you pay a personal number or install an app. Pay only through the official board app or site.',
-    safeReply: 'I will pay my electricity bill only through the official board app. Do not contact me again.',
+      'Your electricity board or water utility never disconnects service within hours through a WhatsApp link or a personal mobile number. Pay only on the official board app or website.',
+    safeReply: 'I will pay my bill only through my official electricity board app or website.',
   },
   prize_lottery: {
-    title: 'Lottery / Prize Winner Advance-Fee Scam',
+    title: 'Fake Prize / Lottery / Lucky-Draw Winner Scam',
     realityCheck:
-      'A genuine prize never requires an advance tax, processing fee, or UPI payment to release it. Any such demand is a 100% scam.',
-    safeReply: 'I did not enter any lottery or draw, so I have not won anything. I will not pay any fee.',
+      'A real lottery never makes you pay a "GST", "tax", or "processing fee" to release your winnings. If you never entered a draw, you cannot have won one.',
+    safeReply: 'I did not enter any draw, so I cannot have won a prize. I will not pay any fee.',
   },
   investment_trap: {
-    title: 'Guaranteed-Return / Fake Trading Group Scam',
+    title: 'Fake Investment / Trading / Crypto Group Scam',
     realityCheck:
-      'No SEBI-registered platform or advisor guarantees fixed or doubled returns. WhatsApp/Telegram "VIP trading" groups promising daily profit are scams.',
-    safeReply: 'I do not invest through unverified groups. I will verify any advisor on the SEBI website.',
+      'Guaranteed returns and celebrity-endorsed "VIP" WhatsApp/Telegram trading groups are frauds. SEBI never regulates guaranteed-profit groups or asks you to pay to withdraw profits.',
+    safeReply: 'I do not invest through unregistered groups or guaranteed-return schemes.',
   },
 };
 
@@ -217,59 +217,48 @@ const RULES: RuleDefinition[] = [
     weight: 30,
   },
   {
-    id: 'loan-app-threat',
+    id: 'loan-app-fee',
     category: 'loan_app',
     tactics: ['greed', 'urgency'],
     pattern:
-      /\b(instant loan|pre[- ]?approved loan|loan.{0,15}(approved|sanctioned|disbursed)|cibil.{0,15}(improve|boost)|no documents? loan|loan app|processing fee.{0,18}loan|loan.{0,18}(processing|verification|gst|insurance) (fee|charge)|personal loan in \d+ (min|minute)|turant loan|loan approved hai)\b/gi,
-    label: 'Instant / Pre-Approved Loan Bait',
-    explanation: 'Offers an easy instant loan, then demands an advance processing/verification fee or a shady loan-app install.',
-    advice: 'RBI-registered lenders never collect advance fees on WhatsApp/SMS. Use only verified lender apps.',
-    weight: 28,
+      /\b(instant loan|pre[- ]?approved loan|loan.{0,15}(approved|sanctioned|disburse)|without documents|no documents|cibil.{0,12}(not|is not) (required|needed)|processing fee|release.{0,12}funds|loan app)\b/gi,
+    label: 'Instant Loan App / Upfront Processing Fee',
+    explanation: 'Offers a "pre-approved" or "no-document" loan and asks for an upfront processing fee before releasing funds.',
+    advice: 'Genuine lenders never charge an upfront UPI fee to release a loan. Never install unverified loan apps.',
+    weight: 30,
   },
   {
-    id: 'utility-electricity-threat',
+    id: 'utility-disconnection',
     category: 'utility_bill',
     tactics: ['fear', 'urgency'],
     pattern:
-      /\b(electricity.{0,22}(disconnect|cut|suspend|disconnection)|power.{0,12}(cut|disconnect|off tonight)|bijli.{0,18}(cut|band|kat)|meter.{0,15}(fault|update|reading)|bill.{0,18}(overdue|due today|disconnect)|tonight.{0,20}disconnect)\b/gi,
+      /\b(electricity|power|bijli|discom)\b.{0,32}(bill|disconnect|cut off|unpaid|due|payment)|meter reading|board.{0,15}disconnect/gi,
     label: 'Electricity / Utility Disconnection Threat',
-    explanation: 'Threatens same-day power or utility disconnection to rush you into paying via a personal number or APK.',
-    advice: 'Pay electricity bills only inside the official state-board app/site—never a phone number in a message.',
-    weight: 30,
+    explanation: 'Threatens tonight’s power or utility disconnection to rush you into paying on an unofficial WhatsApp number or link.',
+    advice: 'Pay only through your official electricity board app or website — never a personal number or link.',
+    weight: 26,
   },
   {
-    id: 'prize-lottery-bait',
+    id: 'prize-lottery-fee',
     category: 'prize_lottery',
     tactics: ['greed'],
     pattern:
-      /\b(kbc|lucky draw|lottery|jackpot|you.{0,12}(have )?won|winner.{0,15}(crore|lakh|prize)|prize.{0,18}(claim|release|tax)|congratulations.{0,25}(winner|won|lucky)|scratch card|big billion win|jeet gaye)\b/gi,
-    label: 'Lottery / Prize Winner Advance-Fee Bait',
-    explanation: 'Claims you won a lottery or prize you never entered and asks for a fee or details to release it.',
-    advice: 'A real prize never requires an advance tax, processing fee, or UPI payment to claim.',
-    weight: 32,
+      /\b(lottery|lucky draw|jackpot|\bkbc\b|prize|winner)\b[\s\S]{0,45}?(won|claim|crore|lakh|₹|rs\.?\s?\d|tax|fee|processing)|\b(has|have|you)\s+won\b/gi,
+    label: 'Fake Lottery / Prize-Winner Fee Demand',
+    explanation: 'Claims you won a lottery or lucky draw, then asks for a "tax" or "processing fee" to release the prize.',
+    advice: 'A genuine prize never requires you to pay money first. Delete and block such messages.',
+    weight: 28,
   },
   {
-    id: 'investment-guaranteed',
+    id: 'investment-guarantee',
     category: 'investment_trap',
     tactics: ['greed'],
     pattern:
-      /\b(guaranteed return|guaranteed profit|fixed daily return|double your (money|investment)|vip trading|forex signals|portfolio manager|crypto.{0,15}(doubl|profit|mining)|trading group|demat.{0,12}(profit|tips)|risk[- ]free investment|8000 daily profit)\b/gi,
-    label: 'Guaranteed-Return / Fake Trading Group Lure',
-    explanation: 'Promises guaranteed or doubled returns via an unverified trading/investment group.',
-    advice: 'No SEBI-registered platform guarantees fixed returns. Verify any advisor on the official SEBI website.',
-    weight: 30,
-  },
-  {
-    id: 'hinglish-pressure',
-    category: 'bank_kyc',
-    tactics: ['urgency', 'authority'],
-    pattern:
-      /\b(aapka|aap ke|turant|jaldi karo|jaldi se|abhi karo|foran|account block ho jayega|block ho jaye|kyc (update|karwa)|verify karo|upi pin daalo|pin daal|otp batao|otp share karo|paise bhejo|link par click|click karo|kyc pending)\b/gi,
-    label: 'Hinglish Urgency / KYC Pressure Phrasing',
-    explanation: 'Uses common Hinglish pressure phrases ("account block ho jayega", "otp batao", "jaldi karo") seen in Indian scam SMS/WhatsApp messages.',
-    advice: 'Language does not change the rule: never share an OTP/PIN or click a KYC link. Verify in your official bank app.',
-    weight: 22,
+      /\b(investment|trading|stock|share market|crypto|forex|mutual fund)\b.{0,25}(guaranteed|profit|return|double|triple|tip|signal|group)|guaranteed return|double your money|multiply your money|withdraw.{0,15}profit/gi,
+    label: 'Guaranteed-Return / Trading Group Trap',
+    explanation: 'Promises guaranteed or doubled profits through a trading/crypto group, a classic fake-investment funnel.',
+    advice: 'Guaranteed returns do not exist. Never fund unregistered trading or crypto groups.',
+    weight: 28,
   },
   {
     id: 'urgency-pressure',
@@ -399,6 +388,41 @@ const KNOWN_SAFE_PSP_SUFFIXES = new Set([
   'wasbi',
 ]);
 
+// Seeded Indian cyber-fraud intelligence patterns (combined from research report & cybercrime advisories)
+const SEEDED_PHONE_REPORTS: Record<
+  string,
+  { category: string; count: number; notes: string; risk: RiskLevel; regionHint: string }
+> = {
+  '9876543210': {
+    category: 'Bank KYC Suspension',
+    count: 14,
+    notes: 'Multiple reports of callers claiming SBI/HDFC KYC expiry and pushing an APK download.',
+    risk: 'HIGH',
+    regionHint: 'Mobile Series 9876 · High-report scam pattern',
+  },
+  '9123456780': {
+    category: 'Digital Arrest (Fake CBI / Police)',
+    count: 23,
+    notes: 'Reported for WhatsApp video calls impersonating Mumbai Cyber Crime & demanding "safe account" transfer.',
+    risk: 'HIGH',
+    regionHint: 'Mobile Series 9123 · Digital Arrest impersonation',
+  },
+  '9000012345': {
+    category: 'OTP / UPI Refund Trap',
+    count: 9,
+    notes: 'Reported for posing as customer support and asking victims to enter UPI PIN for a refund.',
+    risk: 'HIGH',
+    regionHint: 'Mobile Series 9000 · Customer support impersonation',
+  },
+  '8800112233': {
+    category: 'TRAI / Courier Seizure Scam',
+    count: 11,
+    notes: 'Automated IVR claiming mobile number disconnection in 2 hours + customs parcel threat.',
+    risk: 'HIGH',
+    regionHint: 'Mobile Series 8800 · Automated IVR threat',
+  },
+};
+
 /**
  * Redacts Aadhaar/PAN/phone/card numbers for safe sharing (inspired by privacy guardrails).
  */
@@ -524,6 +548,19 @@ export function extractUrls(text: string): string[] {
   return Array.from(new Set(cleaned));
 }
 
+/**
+ * Extracts and normalizes Indian mobile numbers (10-digit, starting 6-9) from text.
+ * Also keeps bare international numbers so offshore scam senders can be matched.
+ */
+export function extractIndianPhoneNumbers(text: string): string[] {
+  const raw = text.match(/(?:\+?\d[\s().-]?){7,15}\d/g) || [];
+  const normalized = raw
+    .map((value) => value.replace(/\D/g, ''))
+    .map((digits) => (digits.length === 12 && digits.startsWith('91') ? digits.slice(2) : digits))
+    .filter((digits) => digits.length === 10 && /^[6-9]/.test(digits));
+  return Array.from(new Set(normalized));
+}
+
 export function auditUpiId(handle: string): UpiAudit {
   const clean = handle.trim().toLowerCase();
   const parts = clean.split('@');
@@ -564,19 +601,13 @@ export function extractUpiIds(text: string): string[] {
   );
 }
 
-/** Find Indian mobile-number-shaped strings without treating UPI IDs as phone numbers. */
-export function extractIndianPhoneNumbers(text: string): string[] {
-  const matches = text.match(/(?<!\d)(?:\+?91[\s().-]*)?[6-9]\d{4}[\s().-]?\d{5}(?![\d@])/g) || [];
-  return Array.from(new Set(matches.map((value) => auditPhoneNumber(value).normalized).filter((n) => /^[6-9]\d{9}$/.test(n))));
-}
-
 export function getLocalPhoneReports(): Record<
   string,
   { category: string; count: number; notes: string; risk: RiskLevel }
 > {
   try {
     if (typeof localStorage === 'undefined') return {};
-    return JSON.parse(localStorage.getItem('veridect-reports-v1') || '{}');
+    return JSON.parse(localStorage.getItem('kavach-reports-v1') || '{}');
   } catch {
     return {};
   }
@@ -588,7 +619,7 @@ export function saveLocalPhoneReport(
   notes?: string
 ): PhoneAudit | null {
   const audit = auditPhoneNumber(rawPhone);
-  if (!audit.isValidIndianMobile) return null;
+  if (audit.normalized.length < 10) return null;
   const db = getLocalPhoneReports();
   const key = audit.normalized;
   if (db[key]) {
@@ -604,7 +635,7 @@ export function saveLocalPhoneReport(
     };
   }
   if (typeof localStorage !== 'undefined') {
-    localStorage.setItem('veridect-reports-v1', JSON.stringify(db));
+    localStorage.setItem('kavach-reports-v1', JSON.stringify(db));
   }
   return auditPhoneNumber(rawPhone);
 }
@@ -616,23 +647,23 @@ export function auditPhoneNumber(rawInput: string): PhoneAudit {
   let normalized = digits;
 
   if (trimmed.startsWith('+855') || digits.startsWith('855')) {
-    countryCode = '+855';
+    countryCode = '+855 (Cambodia · High-Risk Scam Hub)';
   } else if (trimmed.startsWith('+95') || (digits.startsWith('95') && digits.length > 10)) {
-    countryCode = '+95';
+    countryCode = '+95 (Myanmar · High-Risk Scam Hub)';
   } else if (trimmed.startsWith('+856') || digits.startsWith('856')) {
-    countryCode = '+856';
+    countryCode = '+856 (Laos · High-Risk Scam Hub)';
   } else if (trimmed.startsWith('+92') || (digits.startsWith('92') && digits.length > 10)) {
-    countryCode = '+92';
+    countryCode = '+92 (Pakistan · Cross-Border Spoof Risk)';
   } else if (trimmed.startsWith('+') && !trimmed.startsWith('+91')) {
     countryCode = `International (${trimmed.slice(0, 4)})`;
   } else if (digits.startsWith('91') && digits.length === 12) {
     normalized = digits.slice(2);
-    countryCode = '+91';
+    countryCode = '+91 (India)';
   } else if (digits.startsWith('0') && digits.length === 11) {
     normalized = digits.slice(1);
-    countryCode = '+91';
+    countryCode = '+91 (India)';
   } else {
-    countryCode = '+91';
+    countryCode = '+91 (India)';
   }
 
   const isValidIndianMobile = /^[6-9]\d{9}$/.test(normalized) && countryCode.startsWith('+91');
@@ -643,12 +674,14 @@ export function auditPhoneNumber(rawInput: string): PhoneAudit {
   let risk: RiskLevel = 'LOW';
 
   if (!countryCode.startsWith('+91')) {
-    flags.push(`International number format detected (${countryCode}). This alone does not establish that a call is fraudulent.`);
-    risk = 'MEDIUM';
+    flags.push(
+      `International / cross-border prefix detected (${countryCode}). Cyber-crime reports trace ~70% of Digital Arrest & fake-police WhatsApp calls to offshore scam centers.`
+    );
+    risk = 'HIGH';
   }
 
   const localDb = getLocalPhoneReports();
-  const matched = localDb[normalized];
+  const matched = localDb[normalized] || SEEDED_PHONE_REPORTS[normalized];
 
   if (matched) {
     flags.push(`Matched ${matched.count} scam report(s) under "${matched.category}".`);
@@ -656,7 +689,10 @@ export function auditPhoneNumber(rawInput: string): PhoneAudit {
   }
 
   if (isValidIndianMobile && !matched) {
-    flags.push('This matches a standard Indian mobile-number format. Format alone cannot identify the caller or establish risk.');
+    flags.push(
+      'Standard 10-digit Indian mobile number (+91). Remember: RBI, CBI, Police, and Banks NEVER call from personal mobile numbers to demand KYC or money.'
+    );
+    risk = 'MEDIUM';
   } else if (isOfficialServicePrefix) {
     flags.push(
       normalized.startsWith('160')

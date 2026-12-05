@@ -60,6 +60,7 @@ export interface QuarantineLogEntry {
   senderOrSource: string;
   contentPreview: string;
   action: 'BLOCKED' | 'QUARANTINED' | 'ALLOWED';
+  riskLevel: RiskLevel;
   matchedRule: string;
   timestamp: string;
 }
@@ -82,6 +83,7 @@ const DEFAULT_SHIELD_CONFIG: ShieldConfig = {
   customBlockedDomains: [],
   customBlockedKeywords: [],
 };
+export { DEFAULT_SHIELD_CONFIG };
 
 const asStringArray = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
@@ -196,6 +198,7 @@ export function evaluateIncomingWithShield(event: ShieldIncomingEvent, config: S
     senderOrSource: event.sender || 'Unknown',
     contentPreview: content.length > 180 ? `${content.slice(0, 180)}…` : content,
     action,
+    riskLevel: analysis.riskLevel,
     matchedRule,
     timestamp: new Date().toLocaleString(),
   };

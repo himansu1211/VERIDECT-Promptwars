@@ -1,34 +1,126 @@
-# VERIDECT
+# VERIDECT — verify. detect. protect.
 
-**Verify. Detect. Protect.** VERIDECT is an India-first scam-safety web app for checking suspicious messages, URLs, Indian mobile numbers, and audio before acting.
+**A smart, India-first scam-detection assistant that helps people pause, check, and stop communication scams before money or data is lost.**
 
-## Run it
+VERIDECT analyses suspicious SMS, WhatsApp messages, call transcripts, voice recordings, phishing links, phone numbers, and UPI IDs — and explains *why* something is a scam, *which* psychological hook is being used, and *what to do right now*. Everything runs **100% client-side in the browser**: no server, no uploads, no accounts.
 
-Requires Node.js 20 or later.
+---
+
+## 1. Chosen Vertical
+
+**Cyber-safety & fraud prevention assistant for India (messaging, voice and payment scams).**
+
+India loses thousands of crores every year to fake calls, SMS/WhatsApp fraud, OTP theft, phishing/.apk links, AI voice-clone calls, "Digital Arrest" threats, and KYC/bank scams. VERIDECT is designed around the real decisions a person faces in the first 60 seconds of a scam attempt — and turns them into a clear, calm, actionable verdict.
+
+## 2. Problem Statement Alignment
+
+| Real-world problem | How VERIDECT addresses it |
+| --- | --- |
+| Victims realise too late | Instant risk verdict with "why" + "what to do now" |
+| Scams sound official/urgent | Detects authority/urgency/secrecy/fear/greed hook tactics |
+| Dangerous links & `.apk` malware | URL forensics for lookalike domains, shorteners, risky TLDs, raw IPs |
+| Offshore / spoofed calls | Phone-origin checker (offshore VoIP prefixes, TRAI 140/160 series) |
+| OTP / UPI PIN theft | Flags OTP/PIN requests and UPI collect/QR traps |
+| People don't know who to call | Built-in India reporting guide (1930, cybercrime.gov.in, Chakshu) |
+
+## 3. Approach & Logic
+
+VERIDECT is a **transparent, explainable rule engine** — deliberately *not* a black box, so users (and reviewers) can see exactly why a verdict was reached.
+
+1. **Rule matching** — A curated library of categorised regex rules (Digital Arrest, Bank/KYC, OTP & screen-share, phishing links, UPI traps, AI voice-clone, courier/customs, jobs/loans, utility bills, prizes, investments) scans the input and records every matched span.
+2. **Weighted scoring** — Each matched rule contributes a weight. A **category score** is computed per scam type and a **risk score (0–100)** is derived from unique signals + URL/UPI boosts + a multi-tactic bonus.
+3. **Hard overrides** — Certain signals (explicit Digital Arrest, OTP requests, remote-access/APK, "safe account" transfers, or any HIGH-risk URL) force a **HIGH** verdict regardless of total score.
+4. **Hook-tactic analysis** — Matches are mapped to five manipulation tactics (Fake Authority, Artificial Urgency, Secrecy, Panic/Threat, Fake Reward) with an intensity score and the exact evidence text.
+5. **Risk banding** — Score → `HIGH` (scam) / `MEDIUM` (caution) / `LOW` (no common pattern), each with a headline, calm summary, safe-reply script, and step-by-step actions.
+6. **Shield engine** — The same engine powers an auto-block/quarantine simulator with user-defined sender, domain and keyword rules.
+
+Voice/audio mode uses the **Web Audio API** to compute real acoustic features (RMS level, spectral flatness, high-frequency ratio, silence ratio, cadence uniformity, zero-crossing-rate variance) via a Cooley–Tukey FFT, producing a synthetic/scripted-speech likelihood score.
+
+## 4. How It Works (User Flow)
+
+1. **Spot & Stop Analyzer** — Paste a message / call script (or upload `.txt`/`.eml`), record live mic audio, or upload a voice clip. Get a colour-coded verdict banner, highlighted trigger words, "Why this is a scam", and "What to do right now".
+2. **Protection Shield & Log** — Toggle protection rules, add custom blocked senders/domains/keywords, run the simulator on any incoming event, and review the quarantine/block log. Rules can be exported as JSON.
+3. **Number & UPI Check** — Paste a phone number to check its origin/prefix risk, or a UPI ID to check for impersonation before you pay.
+4. **Where & How to Complain** — Step-by-step India reporting guide (1930, cybercrime.gov.in, Chakshu/Sanchar Saathi, bank/UPI freeze) with an interactive evidence checklist.
+
+## 5. Assumptions
+
+- **Browser limits:** A web app cannot natively intercept or force-block carrier calls, SMS inboxes, or WhatsApp messages without OS-level Dialer/SMS permissions (Android/iOS) or a browser extension. VERIDECT therefore performs real client-side analysis and models blocking/quarantine via its Shield Rule Engine & Simulator, and documents this boundary openly in the UI.
+- Detection is **heuristic** and optimised for **India-specific** scam patterns; it cannot guarantee catching every new or low-signal scam, and a clean result is *not* proof of legitimacy.
+- Reports and rules are stored **only in the browser's `localStorage`** (per-device, no backend, no data leaves the device).
+- Audio transcription uses the browser's speech recognition where available and is treated as best-effort.
+- Safe/official domains are matched against a maintained allow-list; users are always told to verify independently.
+
+## 6. Security & Privacy
+
+- **No backend, no network calls for analysis** — all analysis is local; nothing is uploaded.
+- **No `innerHTML` / `dangerouslySetInnerHTML` / `eval`** — all rendering is escaped React.
+- **PII redactor** — Aadhaar/PAN/card/phone numbers can be redacted before sharing text.
+- **Defensive parsing** — URL/number parsing is wrapped in try/catch; malformed input returns a safe verdict instead of throwing.
+- Links to official portals use `rel="noopener noreferrer"`.
+
+## 7. Accessibility
+
+- Semantic landmarks (`header`, `nav`, `main`, `footer`) and a keyboard **Skip to main content** link.
+- Visible `:focus-visible` outlines, `aria-current` on the active tab, `aria-pressed` on toggles, `aria-label`s on icon-only controls, and `role="status"` / `aria-live` toasts.
+- **Large Text ("senior") mode** for older/low-vision users, full **Light/Dark** theme (persisted, respects system preference), and **Read-Aloud** voice guidance via `SpeechSynthesis`.
+- Honours `prefers-reduced-motion`.
+
+## 8. Testing
+
+Unit tests (Vitest) validate the engines without a browser or network:
+
+```bash
+npm test
+```
+
+Coverage includes: Digital Arrest, KYC + `.apk`, loan/utility/prize/investment categories, legitimate-alert false-positive control, PII redaction, lookalike-URL & shortener detection, offshore phone origins, UPI impersonation, audio FFT analysis, and Shield block/quarantine/allowed decisions.
+
+## 9. Tech Stack & Architecture
+
+**React 19 · TypeScript (strict) · Vite 7 · Tailwind CSS v4 · Vitest · lucide-react**
+
+```
+src/
+  App.tsx                     # App shell, tabs, theme toggle, header/footer
+  theme.ts                    # Light/Dark persistence + system preference
+  hooks/useSpeech.ts          # Read-aloud (SpeechSynthesis) hook
+  engines/
+    scamEngine.ts             # Category rule engine, scoring, URL/phone/UPI checks, PII redactor
+    linkChecker.ts            # Single-link phishing/APK report
+    audioAnalyzer.ts          # Web Audio FFT + cadence analysis, WAV demo generator
+    shieldRules.ts            # Shield config, rule evaluation, quarantine log store
+    reportingGuide.ts         # India reporting channels & evidence checklist
+    scenarios.ts              # Sample messages, panic scenarios, practice drills
+    types.ts                  # Shared domain types
+    *.test.ts                 # Vitest unit tests
+  components/
+    SpotStopAnalyzer.tsx      # Message / link / voice analysis UI
+    ProtectionShieldView.tsx  # Shield rules + simulator + log
+    NumberUpiCheckView.tsx    # Phone & UPI inspectors
+    ReportingGuideView.tsx    # India reporting guide
+    RiskBadge.tsx             # Risk-level badge
+```
+
+### Local Setup
 
 ```bash
 npm install
-npm run dev
+npm run dev      # start local dev server
+npm test         # run unit tests
+npm run build    # type-check (tsc) + production build into dist/
+npm run preview  # preview the production build
 ```
 
-Open the local address printed by Vite. Create a production bundle with `npm run build`; preview it with `npm run preview`.
+## 10. Colour & Verdict Convention
 
-## Features
+- **Scam / Spam / High Risk** → **Red** (`#DC2626` light, `#F87171` dark).
+- **Safe / Low Risk** → **Pista green** (`#5C9B34` light, `#8ED46A` dark).
 
-- **Message and call transcript checks:** local, explainable pattern matching for OTP/KYC pressure, impersonation, digital arrest, risky links, payment asks, and other common hooks. Results show evidence, risk band, and safer next steps.
-- **Link checks:** inspect URL structure and suspicious patterns without opening the link.
-- **Voice/audio checks:** record with microphone, upload audio, or provide a direct HTTPS audio URL. Browser-based acoustic indicators are experimental; speech transcription and definitive deepfake verification are not included.
-- **Phone numbers:** extract Indian mobile-number-shaped strings and check user-submitted reports stored only in this browser. No private subscriber identity lookup or global reputation feed is claimed.
-- **Shield simulator:** editable keyword, sender-number, and domain rules; block/quarantine actions; high-risk and caution toggles; local queue; JSON import/export.
-- **India reporting guide:** links to the National Cyber Crime Reporting Portal, Chakshu/Sanchar Saathi, and NPCI safety guidance, with a short evidence checklist.
-- **Light/dark themes:** follows system preference on first visit and remembers the selected theme in this browser.
+## 11. Official Reporting (India)
 
-## Limits
+- **Helpline 1930** and the National Cyber Crime Reporting Portal — [cybercrime.gov.in](https://cybercrime.gov.in/Webform/Index.aspx)
+- **Sanchar Saathi — Chakshu** (report scam calls/SMS/WhatsApp, check SIMs/IMEI) — [sancharsaathi.gov.in](https://sancharsaathi.gov.in/sfc/)
+- Your **bank / UPI app** for immediate card & account freeze.
 
-The Shield is a working **simulation**. A browser page cannot intercept carrier calls or SMS, control WhatsApp delivery, or force the phone OS to block a caller. Those actions require an approved native app/OS integration or browser extension with suitable permissions. Audio heuristics are clues, not proof that a voice is synthetic. A “low risk” result does not guarantee safety. Verify requests through known official channels.
-
-Message, link, audio, theme, and number reports are processed or stored locally. If you analyze a direct audio URL, your browser requests it from that host; the host may see the request and some hosts block cross-origin access.
-
-For financial cyber fraud in India, contact your bank/payment provider and call **1930** promptly, then report through [cybercrime.gov.in](https://cybercrime.gov.in/). For suspected fraudulent calls, SMS, or WhatsApp messages before financial loss, report through [Sanchar Saathi Chakshu](https://sancharsaathi.gov.in/sfc/). Keep timestamps, sender details, screenshots, and transaction references; never share an OTP or PIN.
-
-See [RESOURCE_REVIEW.md](RESOURCE_REVIEW.md) for how supplied reference projects were assessed and used.
+> VERIDECT is a safety aid, not a substitute for official verification. If money has moved, call **1930** immediately.

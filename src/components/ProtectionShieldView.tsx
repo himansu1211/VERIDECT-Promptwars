@@ -202,9 +202,10 @@ export const ProtectionShieldView: React.FC<Props> = ({ onToast }) => {
                     <button
                       type="button"
                       onClick={() => removeCustomItem('customBlockedSenders', s)}
+                      aria-label={`Remove blocked sender ${s}`}
                       className="hover:opacity-75 cursor-pointer"
                     >
-                      <Trash2 className="w-3 h-3" />
+                      <Trash2 className="w-3 h-3" aria-hidden="true" />
                     </button>
                   </span>
                 ))}
@@ -259,6 +260,7 @@ export const ProtectionShieldView: React.FC<Props> = ({ onToast }) => {
                     <button
                       type="button"
                       onClick={() => removeCustomItem('customBlockedDomains', d)}
+                      aria-label={`Remove blocked domain ${d}`}
                       className="cursor-pointer"
                     >
                       ×
@@ -274,6 +276,7 @@ export const ProtectionShieldView: React.FC<Props> = ({ onToast }) => {
                     <button
                       type="button"
                       onClick={() => removeCustomItem('customBlockedKeywords', k)}
+                      aria-label={`Remove blocked keyword ${k}`}
                       className="cursor-pointer"
                     >
                       ×
