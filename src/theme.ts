@@ -19,6 +19,7 @@ export function getInitialTheme(): ThemeMode {
 export function applyTheme(mode: ThemeMode): void {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
+  root.setAttribute('data-theme', mode);
   if (mode === 'dark') {
     root.classList.add('dark');
   } else {

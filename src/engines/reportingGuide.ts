@@ -2,71 +2,61 @@
 // Sources: National Cyber Crime Reporting Portal (cybercrime.gov.in), helpline 1930,
 // and Sanchar Saathi / Chakshu (sancharsaathi.gov.in).
 
-export interface ReportingStep {
-  title: string;
-  detail: string;
-}
-
-export interface ReportingSection {
+export interface ReportingChannel {
   id: string;
-  urgency: 'critical' | 'normal';
-  title: string;
-  tagline: string;
-  steps: ReportingStep[];
-  link?: { label: string; href: string };
+  badge: string;
+  name: string;
+  whenToUse: string;
+  steps: string[];
+  contactLabel: string;
+  url?: string;
 }
 
-export const REPORTING_SECTIONS: ReportingSection[] = [
+export const INDIA_REPORTING_CHANNELS: ReportingChannel[] = [
   {
-    id: 'money-lost',
-    urgency: 'critical',
-    title: 'Money already lost or sent',
-    tagline: 'Act within the first minutes — the “golden hour” is when funds can still be frozen.',
+    id: 'helpline-1930',
+    badge: 'EMERGENCY · MONEY ALREADY LOST',
+    name: '1930 Helpline & Cyber Crime Portal',
+    whenToUse:
+      'Use this the moment money, UPI funds, or card balances have left your account. Reporting within the first hour gives your bank the best chance to freeze the receiving account.',
     steps: [
-      { title: 'Call 1930 now', detail: 'India’s National Cyber Crime Helpline. Report the fraud so the receiving bank/UPI account can be flagged and frozen as fast as possible.' },
-      { title: 'File on cybercrime.gov.in', detail: 'Raise a complaint under “Report Financial Fraud” on the National Cyber Crime Reporting Portal with the transaction details.' },
-      { title: 'Alert your bank / UPI app', detail: 'Call the helpline number printed on your card or inside the app. Ask them to freeze netbanking, cards, and UPI and to dispute the txn.' },
-      { title: 'Keep the acknowledgement', detail: 'Note the complaint/acknowledgement number. Follow up until your bank confirms the dispute is registered.' },
+      'Call 1930 immediately and read out the transaction details.',
+      'File a complaint under “Report Financial Fraud” on cybercrime.gov.in.',
+      'Note the acknowledgement number and follow up with your bank until the dispute is registered.',
+      'Keep the fraudster’s UPI ID / account number and the payment reference (UTR) handy.',
     ],
-    link: { label: 'Cyber Crime Portal', href: 'https://cybercrime.gov.in/Webform/Index.aspx' },
+    contactLabel: 'Dial 1930 · free, 24×7',
+    url: 'https://cybercrime.gov.in/Webform/Index.aspx',
   },
   {
-    id: 'suspicious-contact',
-    urgency: 'normal',
-    title: 'Suspicious call, SMS, or WhatsApp',
-    tagline: 'Report before any loss so the number/message can be investigated and taken down.',
+    id: 'chakshu',
+    badge: 'REPORT SUSPECTED FRAUD',
+    name: 'Sanchar Saathi — Chakshu',
+    whenToUse:
+      'Use this for suspicious fraud calls, SMS, and WhatsApp messages before any money is lost. Sanchar Saathi also verifies the SIMs and IMEI linked to your identity.',
     steps: [
-      { title: 'Report on Chakshu', detail: 'Sanchar Saathi’s Chakshu lets you report suspected fraud calls, SMS, and WhatsApp messages using the sender/number and a screenshot.' },
-      { title: 'Forward the SMS to 1909', detail: 'Report spam SMS/calls to your telecom operator by forwarding the message to 1909.' },
-      { title: 'Block the sender', detail: 'Block the number on your phone and inside WhatsApp, then report and block the contact.' },
-      { title: 'Do not engage', detail: 'Do not reply, do not call back, and never share an OTP, PIN, or link with them.' },
+      'Open Chakshu and report the suspected call / SMS / WhatsApp message with the sender and a screenshot.',
+      'Forward spam SMS to 1909 to alert your telecom operator.',
+      'Use “Know your mobile connections” to check SIMs issued in your name and report ones you never took.',
+      'Check a phone’s IMEI and report it via the CEIR module if it is lost or misused.',
     ],
-    link: { label: 'Chakshu / Sanchar Saathi', href: 'https://sancharsaathi.gov.in/sfc/' },
-  },
-  {
-    id: 'sim-imei',
-    urgency: 'normal',
-    title: 'Check your SIM & device',
-    tagline: 'Sanchar Saathi also helps you verify connections issued in your name and a phone’s status.',
-    steps: [
-      { title: 'Know your mobile connections', detail: 'Use the “Know your mobile connections” tool to see how many SIMs are active against your Aadhaar and report ones you never took.' },
-      { title: 'Check IMEI / device', detail: 'Use the Sanchar Saathi IMEI tool to verify a phone’s genuineness and see if it is flagged as lost or counterfeit.' },
-      { title: 'Report a lost/stolen phone', detail: 'Block and track a lost handset through the CEIR module to prevent misuse of the SIM in it.' },
-    ],
-    link: { label: 'Sanchar Saathi tools', href: 'https://sancharsaathi.gov.in/' },
+    contactLabel: 'sancharsaathi.gov.in',
+    url: 'https://sancharsaathi.gov.in/sfc/',
   },
   {
     id: 'bank-upi',
-    urgency: 'critical',
-    title: 'Freeze your bank / UPI exposure',
-    tagline: 'If you shared an OTP, PIN, or screen access, contain the damage immediately.',
+    badge: 'CONTAIN THE DAMAGE',
+    name: 'Your Bank / UPI App',
+    whenToUse:
+      'If you shared an OTP, PIN, or CVV, or installed a remote-access app, act at once to stop further loss — then report it officially.',
     steps: [
-      { title: 'Freeze cards & netbanking', detail: 'From your bank app, block debit/credit cards and disable netbanking/international txns, then set fresh credentials.' },
-      { title: 'Check UPI mandates', detail: 'Open your UPI app and review/cancel any collect requests or autopay mandates you did not create.' },
-      { title: 'Uninstall risky apps', detail: 'If you installed AnyDesk, TeamViewer, or an .apk sent by the caller, turn off data/Wi-Fi and uninstall it at once.' },
-      { title: 'Change passwords', detail: 'Update your banking and email passwords from a device you trust, and enable 2-factor authentication.' },
+      'Freeze your cards and netbanking from the bank app, then set fresh credentials.',
+      'Review and cancel any UPI collect requests or autopay mandates you did not create.',
+      'Uninstall AnyDesk, TeamViewer, or any .apk the caller sent, and change your passwords.',
+      'Enable 2-factor authentication on your banking and email accounts.',
     ],
-    link: { label: 'NPCI UPI safety', href: 'https://www.npci.org.in/fraud-awareness' },
+    contactLabel: 'Bank helpline on your card',
+    url: 'https://www.npci.org.in/fraud-awareness',
   },
 ];
 
